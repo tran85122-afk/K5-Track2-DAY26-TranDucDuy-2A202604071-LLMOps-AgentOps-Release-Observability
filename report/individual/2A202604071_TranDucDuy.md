@@ -35,10 +35,10 @@
   - `p95_latency_ms = 1073.5 ms`, `cost_per_item_usd = $0.000064`
 - Field yếu nhất và 2 trace minh họa:
   - Field yếu nhất: **`priority`** (`50.0%`, sai 10/20 ticket).
-  - Trace 1: `T002` — `trace_id = 101fa37fe2a9d78c86296c04576c5b3f` (trong `submission/reports/eval-v1-417e8368.json`). Ticket: "Đơn LX887507 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở bưu cục Vinh." Gold `priority = P2`, v1 trả `P3` (category `sai_dia_chi` và escalate `false` vẫn đúng) → đánh giá thấp mức khẩn cấp của đơn đang bị giữ.
-  - Trace 2: `T005` — `trace_id = 3e5227362872f3198628a4e99224957d` (cùng report). Ticket: đơn LX776116 quá hạn 5 ngày, vẫn "đang vận chuyển" ở kho Cần Thơ. Gold `priority = P2`, v1 trả `P3` (category `giao_tre` đúng).
+  - Trace 1: `T002` — `trace_id = 754bbbb43e5e96986f6ceb39fdb923d6` (trong `submission/reports/rel-34d16ec09e-baseline.json`, ảnh `submission/evidence/cp4_v1_t002_trace.png`). Ticket: "Đơn LX887507 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở bưu cục Vinh." Gold `priority = P2`, v1 trả `P3` (category `sai_dia_chi` và escalate `false` vẫn đúng) → đánh giá thấp mức khẩn cấp của đơn đang bị giữ. (Lưu ý: ảnh `submission/evidence/cp2_v1_t002_trace.png` là trace `c2d38a58b74f7714d151b293e5b74696` của lần chạy `eval` v1 đầu tiên; vì mock LLM deterministic trên cùng version `v1-417e8368` nên output giống hệt.)
+  - Trace 2: `T005` — `trace_id = 3e5227362872f3198628a4e99224957d` (trong `submission/reports/eval-v1-417e8368.json`). Ticket: đơn LX776116 quá hạn 5 ngày, vẫn "đang vận chuyển" ở kho Cần Thơ. Gold `priority = P2`, v1 trả `P3` (category `giao_tre` đúng).
   - Trong 10 ticket sai priority của v1, 7 ticket bị hạ mức (T002, T005, T016, T048: P2→P3; T021, T033: P1→P3; T007: P1→P2) và 3 ticket bị nâng mức (T022, T050: P3→P2; T051: P3→P1). Prompt v1 chỉ ghi "priority là P1, P2 hoặc P3" mà không có tiêu chí phân mức → v2 thêm quy tắc P1/P2/P3 vào prompt.
-  - Ảnh lọc Langfuse theo version `v1-417e8368`: `submission/evidence/cp2_v1_filtered_list.png`, ảnh trace `T002`: `submission/evidence/cp2_v1_t002_trace.png`
+  - Ảnh lọc Langfuse theo version `v1-417e8368`: `submission/evidence/cp2_v1_filtered_list.png`, ảnh trace `T002`: `submission/evidence/cp4_v1_t002_trace.png` (và ảnh lần chạy đầu `submission/evidence/cp2_v1_t002_trace.png`).
 - Điều gì xảy ra khi sửa `v1.yaml` sau khi đã đăng ký, và vì sao như vậy là đúng:
   - Khi sửa `v1.yaml` sau khi đã `init`, digest tính lại từ file sẽ khác với digest lưu trong `release/registry.json`, nên `run_release` / `eval --label production` từ chối chạy và báo lỗi version trong registry là bất biến. Điều này đúng vì nếu sửa trực tiếp file của version cũ, nhãn `production` không còn đảm bảo tái lập đúng cấu hình đã được gate/đo đạc; mọi thay đổi hành vi phải tạo bundle/version mới.
 
@@ -126,13 +126,13 @@
 ## 8. Khó khăn và cách xử lý
 
 - Khi chạy `src/part1_adk_tracing.py` (CP1) với model mặc định `gemini-3.5-flash` trên free tier, gặp lỗi `429 RESOURCE_EXHAUSTED` (giới hạn 5 RPM). Xử lý bằng cách chạy với `GEMINI_MODEL=gemini-3.5-flash-lite` theo gợi ý trong `.env.example`, toàn bộ 4 example chạy thành công và gửi đủ trace lên Langfuse.
-- Khi thử `eval --limit 10` trên `v1.yaml` ở CP3, CLI ghi đè file `submission/reports/eval-v1-417e8368.json`, nên đã sao chép bản `limit=10` sang `submission/evidence/eval-v1-limit10.json` rồi chạy lại `eval --label production` để giữ đúng baseline `n=20`. Hệ quả: trace id T002/T005 mình ghi lúc đầu (`c2d38a58…`, `6034b6e3…`) thuộc lần chạy cũ đã bị ghi đè, không còn trong report JSON. Vì mock LLM deterministic nên output giống hệt, nhưng để coach đối chiếu được, mục CP2 đã đổi sang trace id trong report hiện tại (`101fa37f…`, `3e522736…`) và chụp lại ảnh trace.
+- Khi thử `eval --limit 10` trên `v1.yaml` ở CP3, CLI ghi đè file `submission/reports/eval-v1-417e8368.json`, nên đã sao chép bản `limit=10` sang `submission/evidence/eval-v1-limit10.json` rồi chạy lại `eval --label production` để giữ đúng baseline `n=20`. Hệ quả: trace id T002/T005 chụp ban đầu (`c2d38a58…` trong `cp2_v1_t002_trace.png`) thuộc lần chạy cũ đã bị ghi đè, không còn trong `eval-v1-417e8368.json`. Vì mock LLM deterministic nên output giống hệt, và để coach đối chiếu đúng ảnh với report JSON, mục CP2 dẫn trace T002 `754bbbb4…` (có trong `rel-34d16ec09e-baseline.json`, kèm ảnh `cp4_v1_t002_trace.png`) và trace T005 `3e522736…` (có trong `eval-v1-417e8368.json`).
 
 ## 9. Tự đánh giá
 
 - Điểm tự chấm dự kiến theo `RUBRIC.md`:
   - C1: 9/10 — đủ 4 trace; ảnh Example 2 thấy tag + metadata nhưng không chụp được dòng tên trace `hello-agent-request` trong danh sách trace.
-  - C2: 14/15 — test digest pass, report v1 chạy lại khớp, có ảnh lọc theo version; tự trừ 1 điểm vì ảnh trace T002 phải chụp lại sau khi report v1 bị ghi đè (xem mục 8).
+  - C2: 14/15 — test digest pass, report v1 chạy lại khớp, có ảnh lọc theo version; tự trừ 1 điểm vì ảnh `cp2_v1_t002_trace.png` thuộc lần chạy trước khi report v1 bị ghi đè nên phải đối chiếu bằng ảnh `cp4_v1_t002_trace.png` (xem mục 8).
   - C3: 25/25 — test gate pass; có lần INCONCLUSIVE (`n=10 < 15`) và FAIL (`score_drop = 0.0333`) với log khớp report.
   - C4: 20/20 — v2 PASS (priority 50% → 90%), có `paused` + `promoted`, PR check xanh.
   - C5: 20/20 — v3 BLOCKED do `cost_ratio = 16.65`, `p95_latency_ratio = 1.76`; override có reason + ticket; rollback về v2; PR check đỏ.
