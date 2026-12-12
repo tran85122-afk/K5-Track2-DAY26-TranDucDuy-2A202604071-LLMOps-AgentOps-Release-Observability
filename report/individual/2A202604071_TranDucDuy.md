@@ -78,7 +78,7 @@
 - Release `paused` (judge-timeout) và `promoted`:
   - `paused`: `release_id = rel-4614ca2531`, `judge_coverage = 0.750 < 0.9` → `INCONCLUSIVE` → `PAUSED`, evidence: `submission/reports/rel-4614ca2531-{baseline,candidate,gate}.json`.
   - `promoted`: `release_id = rel-34d16ec09e`, `PASS` → `PROMOTED` (`production -> v2`), evidence: `submission/reports/rel-34d16ec09e-{baseline,candidate,gate}.json`.
-- Link PR có check `eval-gate` xanh: *(dán link PR và chèn ảnh check xanh sau khi push/tạo PR trên GitHub)*
+- Link PR có check `eval-gate` xanh: https://github.com/tran85122-afk/K5-Track2-DAY26-TranDucDuy-2A202604071-LLMOps-AgentOps-Release-Observability/pull/1 (ảnh: `submission/evidence/cp4_pr1_eval_gate_green.png`, đã merge `87038fe`)
 - So sánh trace v1 và v2 trên cùng một ticket (`T002`):
   - `v1`: `trace_id = 754bbbb43e5e96986f6ceb39fdb923d6` (`priority: False`, `latency = 1007.6 ms`, `cost = $0.0000645`) — `submission/evidence/cp4_v1_t002_trace.png`
   - `v2`: `trace_id = 07e1f55c83cc8ecc8f6a212d974af30c` (`priority: True`, `latency = 1043.6 ms`, `cost = $0.0000780`) — `submission/evidence/cp4_v2_t002_trace.png`
@@ -111,7 +111,7 @@
   - Nhanh hơn rollback code vì không phải rebuild image, không chạy lại CI/deploy pipeline; mọi bundle/digest cũ đều bất biến và sẵn sàng trỏ lại.
 - **Phòng ngừa:**
   - Giữ chặt các ngưỡng tương đối (`cost_ratio_max`, `p95_latency_ratio_max`) trong `policy.yaml`, thêm rule CI cảnh báo/chặn đổi `model` sang tier đắt hơn nếu không có approval riêng, và bật budget alert theo `version_label` trên Langfuse.
-- Link PR có check `eval-gate` đỏ: *(dán link PR và chèn ảnh check đỏ sau khi push/tạo PR `v3-hotfix.yaml` trên GitHub)*
+- Link PR có check `eval-gate` đỏ: https://github.com/tran85122-afk/K5-Track2-DAY26-TranDucDuy-2A202604071-LLMOps-AgentOps-Release-Observability/pull/2 (ảnh: `submission/evidence/cp5_pr2_eval_gate_red.png`, để mở và không merge)
 
 ## 7. Bonus
 
